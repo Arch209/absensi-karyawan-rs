@@ -35,7 +35,6 @@
 
         .card { background: white; padding: 1.5rem; border-radius: 1.5rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08); border: 1px solid #e2e8f0; }
 
-        /* Unit group separator row in table */
         .unit-group-row td {
             background: #1e293b;
             color: #94a3b8;
@@ -58,7 +57,6 @@
             border-radius: 8px; padding: 2px 8px; font-size: 9px; font-weight: 700;
         }
 
-        /* Custom hours panel */
         .hours-panel {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -72,7 +70,6 @@
         }
         .hours-input:focus { border-color: #3b82f6; }
 
-        /* Karu panel per unit */
         .karu-unit-section {
             background: #fff7ed;
             border: 1px solid #fed7aa;
@@ -83,7 +80,6 @@
 
         @media print { .no-print { display: none; } body { background: white; } }
 
-        /* Scrollable table */
         .tbl-scroll { max-height: 520px; overflow-y: auto; }
         .tbl-scroll thead { position: sticky; top: 0; z-index: 10; }
     </style>
@@ -97,7 +93,7 @@
             <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white text-sm" style="font-weight:800">FLG</div>
             <div>
                 <h1 class="text-2xl text-slate-800 leading-none uppercase" style="font-weight:800">Rekap Absensi</h1>
-                <p class="text-blue-600 tracking-widest text-xs mt-1 uppercase italic" style="font-weight:700">By Fikri Lelaki Ganteng · v2</p>
+                <p class="text-blue-600 tracking-widest text-xs mt-1 uppercase italic" style="font-weight:700">By Fikri Lelaki Ganteng · v2 Cloud Sync</p>
             </div>
         </div>
 
@@ -108,43 +104,59 @@
         </div>
 
         <div class="text-right hidden md:block">
-            <p class="text-[10px] text-slate-400 uppercase tracking-widest" style="font-weight:700">Database Lokal (Browser)</p>
+            <div class="flex items-center justify-end gap-1.5">
+                <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <p class="text-[10px] text-emerald-600 uppercase tracking-widest" style="font-weight:800">Google Drive Live Sync</p>
+            </div>
             <p class="text-xs text-slate-500" id="currentDate"></p>
+            <p class="text-[10px] text-slate-400 mt-0.5" id="lastSyncInfo">Menghubungkan ke Google Drive...</p>
         </div>
     </div>
 
-    <!-- ===== TOP ROW: Import + Karu Settings ===== -->
+    <!-- ===== TOP ROW: Google Drive Sync + Karu Settings ===== -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 no-print">
 
-        <!-- Import -->
+        <!-- Sumber Data Google Drive -->
         <div class="card border-l-4 border-blue-500">
-            <h2 class="text-[10px] mb-4 flex items-center text-blue-700 uppercase tracking-widest" style="font-weight:800">
-                <span class="bg-blue-600 text-white w-5 h-5 rounded-lg mr-2 flex items-center justify-center text-[10px]" style="font-weight:800">1</span>
-                Import Scanlog (HTML)
-            </h2>
-            <input type="file" id="fileInput" accept=".html" multiple
-    class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-50 file:text-blue-700 cursor-pointer" style="font-weight:700"/>
-            <p class="text-[10px] text-slate-400 mt-2" style="font-weight:600">Data tersimpan otomatis di browser (localStorage)</p>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-[10px] flex items-center text-blue-700 uppercase tracking-widest" style="font-weight:800">
+                    <span class="bg-blue-600 text-white w-5 h-5 rounded-lg mr-2 flex items-center justify-center text-[10px]" style="font-weight:800">1</span>
+                    Sumber Scanlog (Google Drive IT)
+                </h2>
+                <div class="flex items-center gap-1.5">
+                    <button id="btnSyncDrive" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl text-[11px] transition-all flex items-center gap-1 shadow-sm" style="font-weight:700">
+                        🔄 Sinkronkan
+                    </button>
+                    <a href="https://drive.google.com/drive/folders/1WIKFyMNv3nAivTJDi3SNSzdQIXcK8l_f" target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-[11px] transition-all" style="font-weight:700">
+                        📁 Folder Drive
+                    </a>
+                </div>
+            </div>
+            <p class="text-[10px] text-slate-500 leading-relaxed" style="font-weight:600">
+                Data otomatis diambil dari file HTML scanlog yang diunggah Tim IT ke Google Drive. Halaman otomatis mengecek pembaruan setiap 30 detik.
+            </p>
 
-            <!-- List file yang ter-import -->
+            <!-- List file yang terbaca dari Google Drive -->
             <div class="mt-3 pt-3 border-t border-slate-100">
-                <p class="text-[9px] text-slate-400 uppercase tracking-wider mb-2" style="font-weight:800">File Ter-import:</p>
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-[9px] text-slate-400 uppercase tracking-wider" style="font-weight:800">File HTML di Google Drive:</p>
+                    <span id="driveFileCount" class="text-[9px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full" style="font-weight:800">0 File</span>
+                </div>
                 <div id="importedFileList" class="space-y-1.5 max-h-28 overflow-y-auto pr-1"></div>
             </div>
         </div>
 
-        <!-- Karu Settings — now with unit filter -->
+        <!-- Karu Settings -->
         <div class="card border-l-4 border-orange-400 bg-orange-50/30">
             <h2 class="text-[10px] mb-3 flex items-center text-orange-700 uppercase tracking-widest" style="font-weight:800">
                 <span class="bg-orange-600 text-white w-5 h-5 rounded-lg mr-2 flex items-center justify-center text-[10px]" style="font-weight:800">2</span>
-                Pengaturan Karu — per Unit
+                Pengaturan Karu — per Unit (Tersinkron Server)
             </h2>
             <div class="grid grid-cols-3 gap-2 mb-3">
                 <select id="karuUnitFilter" class="col-span-1"></select>
                 <select id="karuSelect" class="col-span-1"></select>
                 <button id="btnAddKaru" class="bg-orange-600 text-white px-3 py-2 rounded-xl text-xs hover:bg-orange-700 transition-all" style="font-weight:700">+ Tambah</button>
             </div>
-            <!-- Karu list grouped by unit -->
             <div id="karuListDisplay" class="space-y-2 max-h-40 overflow-y-auto"></div>
         </div>
     </div>
@@ -153,25 +165,22 @@
     <div id="hoursPanel" class="card border-l-4 border-violet-500 no-print hidden">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-[10px] text-violet-700 uppercase tracking-widest" style="font-weight:800">
-                ⚙️ Kustomisasi Jam Kerja — per Unit / per Karyawan
+                ⚙️ Kustomisasi Jam Kerja — per Unit / per Karyawan (Tersinkron Server)
             </h2>
-            <button id="btnSaveHours" class="bg-violet-600 text-white px-4 py-2 rounded-xl text-xs hover:bg-violet-700 transition-all" style="font-weight:700">💾 Simpan</button>
+            <button id="btnSaveHours" class="bg-violet-600 text-white px-4 py-2 rounded-xl text-xs hover:bg-violet-700 transition-all" style="font-weight:700">💾 Simpan ke Server</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Per Unit -->
             <div class="hours-panel">
                 <p class="text-[10px] text-slate-500 uppercase tracking-widest mb-3" style="font-weight:800">Default Jam Kerja per Unit</p>
                 <p class="text-[10px] text-slate-400 mb-3" style="font-weight:600">Berlaku untuk semua karyawan di unit itu (bukan Karu).</p>
                 <div id="unitHoursList" class="space-y-2"></div>
             </div>
-            <!-- Karu jam khusus -->
             <div class="hours-panel" style="background:#fff7ed;border-color:#fed7aa">
                 <p class="text-[10px] text-orange-600 uppercase tracking-widest mb-3" style="font-weight:800">✦ Jam Kerja Karu</p>
                 <p class="text-[10px] text-orange-400 mb-3" style="font-weight:600">Karu punya jam tersendiri, Sabtu otomatis 4j.</p>
                 <div id="karuHoursList" class="space-y-2 max-h-64 overflow-y-auto"></div>
             </div>
-            <!-- Per Karyawan Override -->
             <div class="hours-panel">
                 <p class="text-[10px] text-slate-500 uppercase tracking-widest mb-3" style="font-weight:800">Override per Karyawan</p>
                 <p class="text-[10px] text-slate-400 mb-3" style="font-weight:600">Kosongkan = ikut aturan unit. Berlaku untuk non-Karu.</p>
@@ -180,13 +189,18 @@
         </div>
     </div>
 
+    <!-- ===== LOADING BANNER ===== -->
+    <div id="loadingBanner" class="card text-center py-10 border-t-4 border-blue-500">
+        <div class="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
+        <p class="text-sm text-slate-700" style="font-weight:800">Memuat Data Scanlog dari Google Drive...</p>
+        <p class="text-xs text-slate-400 mt-1" style="font-weight:600">Sedang membaca file HTML absensi terbaru dari folder IT.</p>
+    </div>
+
     <!-- ===== MAIN DASHBOARD ===== -->
     <div id="mainDashboard" class="card hidden border-t-4 border-emerald-500">
         
-    <!-- Bagian Atas: Filter & Tombol Aksi (Diatur agar rapi ke bawah/flex-wrap) -->
     <div class="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4 mb-6 no-print">
         
-        <!-- Kiri: Filter Unit & Cari Karyawan -->
         <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto flex-1">
             <div class="w-full sm:w-48">
                 <label class="block text-[10px] text-slate-400 uppercase mb-1 tracking-widest" style="font-weight:800">Filter Unit</label>
@@ -198,9 +212,7 @@
             </div>
         </div>
 
-        <!-- Kanan: Filter Tanggal Utama & Tombol-tombol Aksi -->
         <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
-            <!-- Filter Tanggal Utama -->
             <div class="flex items-center gap-1 bg-slate-50 p-2 rounded-xl border border-slate-200">
                 <input type="date" id="mainStartDate" class="p-1.5 rounded-lg border border-slate-200 text-xs outline-none bg-white" style="font-weight:700">
                 <span class="text-xs text-slate-400">s/d</span>
@@ -208,7 +220,6 @@
                 <button id="btnFilterMainDate" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-blue-700 transition-all ml-1" style="font-weight:700">Filter</button>
             </div>
 
-            <!-- Tombol Export Dropdown -->
             <div class="relative inline-block text-left" id="exportDropdownContainer">
                 <button id="btnExportDropdown" class="bg-emerald-600 text-white border border-emerald-700 px-4 py-2 rounded-xl text-xs hover:bg-emerald-700 transition-all flex items-center gap-1" style="font-weight:700">
                     📥 Export Data <span class="text-[10px]">▼</span>
@@ -224,7 +235,6 @@
             </div>
             
             <button id="btnToggleHours" class="bg-violet-100 text-violet-700 border border-violet-200 px-4 py-2 rounded-xl text-xs hover:bg-violet-200 transition-all" style="font-weight:700">⚙️ Atur Jam</button>
-            <button id="btnClearDB" class="bg-red-50 text-red-400 border border-red-100 px-4 py-2 rounded-xl text-xs hover:bg-red-100 transition-all uppercase tracking-tight" style="font-weight:700">Hapus Data</button>
         </div>
     </div>
 
@@ -254,7 +264,6 @@
         </div>
     </div>
 
-        <!-- Table: single karyawan view OR unit group view -->
         <div class="rounded-2xl border border-slate-200 overflow-hidden w-full block">
             <div style="max-height: 480px; overflow-y: auto; overflow-x: auto; display: block; width: 100%; position: relative;">
                 <table class="w-full text-left text-sm border-separate style-table" style="min-width: 700px; table-layout: fixed; border-spacing: 0;">
@@ -276,9 +285,8 @@
 
     <!-- ===== PERIOD REPORT ===== -->
     <div id="periodReport" class="card hidden border-t-4 border-indigo-600">
-    <h2 class="text-xs mb-5 text-indigo-700 uppercase tracking-widest" style="font-weight:800">📋 Laporan Akumulasi Periode</h2>
+    <h2 class="text-xs mb-5 text-indigo-700 uppercase tracking-widest" style="font-weight:800">📋 Laporan Akumulasi Periode (HRD & Keuangan)</h2>
     
-    <!-- Diubah ke md:grid-cols-5 dan ditambah select reportNameSelect -->
     <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-5 no-print">
         <input type="date" id="startDate" class="p-3 rounded-xl border border-indigo-100 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" style="font-weight:700">
         <input type="date" id="endDate"   class="p-3 rounded-xl border border-indigo-100 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" style="font-weight:700">
@@ -306,7 +314,7 @@
     </div>
 </div>
 
-</div><!-- end max-w -->
+</div>
 
 <!-- ===== MODAL WELCOME POP-UP ===== -->
 <div id="welcomeModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -342,35 +350,46 @@
 </div>
 
 <script>
-    
+// ============================================================
+// KONFIGURASI GOOGLE DRIVE API
+// ============================================================
+const ABSENSI_API_URL = 'https://script.google.com/macros/s/AKfycbxS8ibHyYs513J3wrg7WmDOBA4-Z_pQPR0ThuuWsKChx-MIx0Brb31ZBFIdGhKZ6KXM8w/exec';
+
 // ============================================================
 // STATE
 // ============================================================
-let masterDB      = JSON.parse(localStorage.getItem('fikri_absensi_db'))  || {};
-let karuData      = JSON.parse(localStorage.getItem('karuData_v2'))       || {};
-let unitHours     = JSON.parse(localStorage.getItem('unitHours_v2'))      || {};
-let karHours      = JSON.parse(localStorage.getItem('karHours_v2'))       || {};
-let karuHours     = JSON.parse(localStorage.getItem('karuHours_v2'))      || {};
-let importedFiles = JSON.parse(localStorage.getItem('fikri_imported_files')) || [];
+let masterDB      = {};
+let karuData      = JSON.parse(localStorage.getItem('karuData_v2'))  || {};
+let unitHours     = JSON.parse(localStorage.getItem('unitHours_v2')) || {};
+let karHours      = JSON.parse(localStorage.getItem('karHours_v2'))  || {};
+let karuHours     = JSON.parse(localStorage.getItem('karuHours_v2')) || {};
+let importedFiles = [];
+let lastFileSignature = '';
 
 const TOLERANSI = 0;
 
-// ---- MIGRATE old karuList ----
-const oldKaruList = JSON.parse(localStorage.getItem('karuList')) || [];
-if (oldKaruList.length > 0 && Object.keys(karuData).length === 0) {
-    oldKaruList.forEach(n => {
-        const unit = masterDB[n]?.unit || 'Umum';
-        if (!karuData[unit]) karuData[unit] = [];
-        if (!karuData[unit].includes(n)) karuData[unit].push(n);
-    });
-    saveKaruData();
-}
+function saveKaruData()  { localStorage.setItem('karuData_v2', JSON.stringify(karuData)); }
+function saveUnitHours() { localStorage.setItem('unitHours_v2', JSON.stringify(unitHours)); }
+function saveKarHours()  { localStorage.setItem('karHours_v2', JSON.stringify(karHours)); }
+function saveKaruHours() { localStorage.setItem('karuHours_v2', JSON.stringify(karuHours)); }
 
-function saveKaruData()      { localStorage.setItem('karuData_v2', JSON.stringify(karuData)); }
-function saveUnitHours()     { localStorage.setItem('unitHours_v2', JSON.stringify(unitHours)); }
-function saveKarHours()      { localStorage.setItem('karHours_v2', JSON.stringify(karHours)); }
-function saveKaruHours()     { localStorage.setItem('karuHours_v2', JSON.stringify(karuHours)); }
-function saveImportedFiles() { localStorage.setItem('fikri_imported_files', JSON.stringify(importedFiles)); }
+async function syncSettingsToServer() {
+    if (!ABSENSI_API_URL || ABSENSI_API_URL.includes('PASTE_WEB_APP')) return;
+    try {
+        await fetch(ABSENSI_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+                type: 'save_settings',
+                karuData,
+                unitHours,
+                karHours,
+                karuHours
+            })
+        });
+    } catch (e) {
+        console.warn('Gagal menyinkronkan pengaturan ke server:', e);
+    }
+}
 
 // ============================================================
 // HELPERS
@@ -470,7 +489,6 @@ function getStdMins(nama, unit, tglStr) {
 
 function getLabel(nama, unit, tglStr) {
     const m = getStdMins(nama, unit, tglStr);
-    const u = (unit || '').toLowerCase();
     if (isKaru(nama)) {
         let isSabtu = false;
         if (tglStr) { const p = tglStr.split('-'); isSabtu = new Date(p[2],p[1]-1,p[0]).getDay()===6; }
@@ -492,16 +510,119 @@ function hitung(msk, plg, stdMins) {
 }
 
 // ============================================================
-// INIT
+// PARSER & SYNC GOOGLE DRIVE REAL-TIME
+// ============================================================
+function parseHtmlFilesIntoDB(rawFiles) {
+    const nextDB = {};
+    rawFiles.forEach(fileObj => {
+        const doc = new DOMParser().parseFromString(fileObj.html, 'text/html');
+        doc.querySelectorAll('tr').forEach(row => {
+            const cols = row.querySelectorAll('td');
+            if (cols.length < 7) return;
+            const tgl  = clean(cols[1].innerText);
+            const jam  = clean(cols[2].innerText).substring(0, 5);
+            const nama = clean(cols[5].innerText);
+            const unit = clean(cols[6].innerText);
+
+            if (!nama || nama === 'Nama') return;
+            if (!nextDB[nama]) nextDB[nama] = { unit, logs: {} };
+            if (!nextDB[nama].logs[tgl]) nextDB[nama].logs[tgl] = [];
+            if (!nextDB[nama].logs[tgl].includes(jam)) {
+                nextDB[nama].logs[tgl].push(jam);
+            }
+        });
+    });
+    masterDB = nextDB;
+}
+
+async function fetchDriveScanlogs(isManual = false) {
+    if (!ABSENSI_API_URL || ABSENSI_API_URL.includes('PASTE_WEB_APP')) {
+        $('#loadingBanner').html('<p class="text-sm text-rose-600 font-bold">⚠️ ABSENSI_API_URL belum diisi! Tempel URL Web App Apps Script Anda di kode HTML.</p>');
+        return;
+    }
+
+    const $btn = $('#btnSyncDrive');
+    if (isManual) {
+        $btn.prop('disabled', true).text('⏳ Menyinkronkan...');
+    }
+
+    try {
+        const res = await fetch(`${ABSENSI_API_URL}?action=sync`);
+        const data = await res.json();
+
+        if (!data.success) throw new Error(data.error || 'Gagal membaca folder Drive');
+
+        const signature = (data.files || []).map(f => `${f.id}:${f.lastUpdatedMs}`).join('|') + JSON.stringify(data.settings || {});
+
+        if (data.settings) {
+            if (Object.keys(data.settings.karuData || {}).length > 0) karuData = data.settings.karuData;
+            if (Object.keys(data.settings.unitHours || {}).length > 0) unitHours = data.settings.unitHours;
+            if (Object.keys(data.settings.karHours || {}).length > 0) karHours = data.settings.karHours;
+            if (Object.keys(data.settings.karuHours || {}).length > 0) karuHours = data.settings.karuHours;
+            saveKaruData(); saveUnitHours(); saveKarHours(); saveKaruHours();
+        }
+
+        importedFiles = data.files || [];
+        renderImportedFiles();
+        $('#lastSyncInfo').text(`Terakhir sinkron: ${data.syncedAt}`);
+        $('#syncDot').removeClass('bg-rose-500').addClass('bg-emerald-500');
+
+        if (signature !== lastFileSignature) {
+            const prevUnit = $('#unitFilter').val();
+            const prevName = $('#nameSelect').val();
+
+            lastFileSignature = signature;
+            parseHtmlFilesIntoDB(data.rawFiles || []);
+            $('#loadingBanner').addClass('hidden');
+
+            if (Object.keys(masterDB).length > 0) {
+                refreshUI();
+                renderKaruList();
+
+                // Pertahankan pilihan karyawan/unit user saat auto-refresh berjalan
+                if (prevUnit) $('#unitFilter').val(prevUnit).trigger('change');
+                if (prevName && masterDB[prevName]) $('#nameSelect').val(prevName).trigger('change');
+            } else {
+                $('#loadingBanner').removeClass('hidden').html('<p class="text-sm text-slate-600 font-bold">Folder Google Drive masih kosong atau belum berisi file scanlog .html.</p>');
+            }
+        }
+
+        if (isManual) {
+            alert(`✅ Berhasil sinkron ${importedFiles.length} file HTML dari Google Drive!`);
+        }
+    } catch (err) {
+        console.error('Sync Drive Error:', err);
+        $('#syncDot').removeClass('bg-emerald-500').addClass('bg-rose-500');
+        $('#lastSyncInfo').text('Gagal terhubung ke Google Drive');
+        if (isManual) alert('❌ Gagal menyinkronkan: ' + err.message);
+    } finally {
+        if (isManual) {
+            $btn.prop('disabled', false).text('🔄 Sinkronkan');
+        }
+    }
+}
+
+// ============================================================
+// INIT & AUTO POLLING REAL-TIME (SETIAP 30 DETIK)
 // ============================================================
 $(document).ready(function() {
     $('#currentDate').text(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }));
-    if (Object.keys(masterDB).length > 0) refreshUI();
     renderKaruList();
     buildKaruUnitFilter();
     renderImportedFiles();
 
-    // Listener Modal Welcome Pop-Up
+    // Muat data awal dari Google Drive
+    fetchDriveScanlogs(false);
+
+    // Polling real-time setiap 30 detik (saat tab aktif)
+    setInterval(() => {
+        if (!document.hidden) {
+            fetchDriveScanlogs(false);
+        }
+    }, 30000);
+
+    $('#btnSyncDrive').on('click', () => fetchDriveScanlogs(true));
+
     $('#btnPlayFromWelcome').on('click', function() {
         $('#welcomeModal').addClass('hidden');
         $('#btnOpenGame').trigger('click');
@@ -513,87 +634,26 @@ $(document).ready(function() {
 });
 
 // ============================================================
-// RENDER & REMOVE IMPORTED FILES
+// RENDER DRIVE FILE LIST
 // ============================================================
 function renderImportedFiles() {
+    $('#driveFileCount').text(`${importedFiles.length} File`);
     const $container = $('#importedFileList').empty();
     if (importedFiles.length === 0) {
-        $container.append('<p class="text-[10px] text-slate-300 italic" style="font-weight:600">Belum ada file di-import</p>');
+        $container.append('<p class="text-[10px] text-slate-300 italic" style="font-weight:600">Belum ada file .html di folder Google Drive</p>');
         return;
     }
-    importedFiles.forEach((file, index) => {
+    importedFiles.forEach(file => {
         $container.append(`
-            <div class="flex items-center justify-between bg-blue-50/60 border border-blue-100 px-2.5 py-1 rounded-lg text-[11px] text-blue-700">
+            <div class="flex items-center justify-between bg-blue-50/60 border border-blue-100 px-2.5 py-1.5 rounded-lg text-[11px] text-blue-700">
                 <span class="truncate font-semibold flex items-center gap-1.5">
                     📄 ${file.name}
-                    <span class="text-[9px] text-slate-400 font-normal">(${file.date})</span>
                 </span>
-                <button onclick="removeImportedFile(${index})" class="text-blue-400 hover:text-red-500 font-bold ml-2">×</button>
+                <span class="text-[9px] text-slate-400 font-semibold shrink-0 ml-2">${file.date}</span>
             </div>
         `);
     });
 }
-
-window.removeImportedFile = (index) => {
-    importedFiles.splice(index, 1);
-    saveImportedFiles();
-    renderImportedFiles();
-};
-
-// ============================================================
-// FILE IMPORT (MANDATORY MULTI-FILE SUPPORT)
-// ============================================================
-$('#fileInput').on('change', function(e) {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    let processedFiles = 0;
-    let totalEntriesAdded = 0;
-    const nowStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-    Array.from(files).forEach(file => {
-        if (!importedFiles.some(f => f.name === file.name)) {
-            importedFiles.push({ name: file.name, date: nowStr });
-        }
-
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-            const doc = new DOMParser().parseFromString(ev.target.result, 'text/html');
-            let fileCount = 0;
-
-            doc.querySelectorAll('tr').forEach(row => {
-                const cols = row.querySelectorAll('td');
-                if (cols.length < 7) return;
-                const tgl  = clean(cols[1].innerText);
-                const jam  = clean(cols[2].innerText).substring(0, 5);
-                const nama = clean(cols[5].innerText);
-                const unit = clean(cols[6].innerText);
-
-                if (!nama || nama === 'Nama') return;
-                if (!masterDB[nama]) masterDB[nama] = { unit, logs: {} };
-                if (!masterDB[nama].logs[tgl]) masterDB[nama].logs[tgl] = [];
-                
-                if (!masterDB[nama].logs[tgl].includes(jam)) {
-                    masterDB[nama].logs[tgl].push(jam);
-                    fileCount++;
-                }
-            });
-
-            totalEntriesAdded += fileCount;
-            processedFiles++;
-
-            if (processedFiles === files.length) {
-                localStorage.setItem('fikri_absensi_db', JSON.stringify(masterDB));
-                saveImportedFiles();
-                renderImportedFiles();
-                alert(`✅ Berhasil mengimport ${files.length} file! Total ${totalEntriesAdded} entri absensi tergabung.`);
-                refreshUI();
-                $('#fileInput').val('');
-            }
-        };
-        reader.readAsText(file);
-    });
-});
 
 // ============================================================
 // REFRESH UI
@@ -601,8 +661,7 @@ $('#fileInput').on('change', function(e) {
 function refreshUI() {
     initDropdowns();
     buildHoursPanel();
-    $('#mainDashboard, #periodReport, #hoursPanel').removeClass('hidden');
-    $('#hoursPanel').addClass('hidden');
+    $('#mainDashboard, #periodReport').removeClass('hidden');
 }
 
 // ============================================================
@@ -616,6 +675,7 @@ function initDropdowns() {
     units.forEach(u => {
         if(u) $uf.append(`<option value="${u}">${u}</option>`);
     });
+    if ($uf.data('select2')) $uf.select2('destroy');
     $uf.select2({ placeholder: 'Semua Unit', width: '100%', allowClear: true });
 
     const $rf = $('#reportUnitFilter').empty();
@@ -644,8 +704,7 @@ function buildReportNameSelect(unitFilter) {
 }
 
 $('#reportUnitFilter').on('change', function() {
-    const unit = $(this).val();
-    buildReportNameSelect(unit);
+    buildReportNameSelect($(this).val());
 });
 
 function buildNameSelect(unitFilter) {
@@ -664,11 +723,7 @@ function buildKaruUnitFilter() {
     const $kuf = $('#karuUnitFilter').empty().append('<option value="">— Pilih Unit —</option>');
     units.forEach(u => $kuf.append(`<option value="${u}">${u}</option> `));
     if ($kuf.data('select2')) $kuf.select2('destroy');
-    $kuf.select2({ 
-        placeholder: '— Pilih Unit —',
-        width: '100%',
-        allowClear: true
-    });
+    $kuf.select2({ placeholder: '— Pilih Unit —', width: '100%', allowClear: true });
 }
 
 function buildKaruNameSelect(unitFilter) {
@@ -678,11 +733,7 @@ function buildKaruNameSelect(unitFilter) {
     const $s = $('#karuSelect').empty().append('<option value="">— Pilih Karu —</option>');
     names.forEach(n => $s.append(`<option value="${n}">${n}</option> `));
     if ($s.data('select2')) $s.select2('destroy');
-    $s.select2({ 
-        placeholder: '— Pilih Karu —',
-        width: '100%',
-        allowClear: true
-    });
+    $s.select2({ placeholder: '— Pilih Karu —', width: '100%', allowClear: true });
 }
 
 $('#unitFilter').on('change', function() {
@@ -875,7 +926,7 @@ function renderUnitGroupTable(unit) {
 $('#btnToggleHours').on('click', function() {
     const $p = $('#hoursPanel');
     $p.toggleClass('hidden');
-    $(this).text($p.hasClass('hidden') ? '⚙️ Atur Jam Kerja' : '✕ Tutup Panel');
+    $(this).text($p.hasClass('hidden') ? '⚙️ Atur Jam' : '✕ Tutup Panel');
     buildHoursPanel();
 });
 
@@ -930,7 +981,7 @@ function buildHoursPanel() {
     });
 }
 
-$('#btnSaveHours').on('click', function() {
+$('#btnSaveHours').on('click', async function() {
     $('.unit-hours-inp').each(function() {
         const unit = $(this).data('unit');
         const val  = parseFloat($(this).val());
@@ -950,19 +1001,20 @@ $('#btnSaveHours').on('click', function() {
         else karuHours[nama] = 480;
     });
     saveUnitHours(); saveKarHours(); saveKaruHours();
+    await syncSettingsToServer();
 
     const curName = $('#nameSelect').val();
     const curUnit = $('#unitFilter').val();
     if (curName) $('#nameSelect').trigger('change');
     else if (curUnit) renderUnitGroupTable(curUnit);
 
-    alert('✅ Jam kerja berhasil disimpan!');
+    alert('✅ Jam kerja berhasil disimpan & disinkronkan ke server!');
 });
 
 // ============================================================
 // KARU MANAGEMENT
 // ============================================================
-$('#btnAddKaru').on('click', function() {
+$('#btnAddKaru').on('click', async function() {
     const nama = $('#karuSelect').val();
     const unit = $('#karuUnitFilter').val() || (masterDB[nama]?.unit || 'Umum');
     if (!nama) return;
@@ -977,11 +1029,12 @@ $('#btnAddKaru').on('click', function() {
         const curUnit = $('#unitFilter').val();
         if (curName) $('#nameSelect').trigger('change');
         else if (curUnit) renderUnitGroupTable(curUnit);
+        await syncSettingsToServer();
     }
 });
 
 function renderKaruList() {
-    const $c =$('#karuListDisplay').empty();
+    const $c = $('#karuListDisplay').empty();
     const units = Object.keys(karuData).sort();
     if (units.length === 0) {
         $c.append(`<p class="text-[10px] text-slate-400 italic" style="font-weight:600">Belum ada Karu yang ditambahkan</p>`);
@@ -990,7 +1043,7 @@ function renderKaruList() {
     units.forEach(unit => {
         const arr = karuData[unit];
         if (!arr || arr.length === 0) return;
-        const $section =$(`
+        const $section = $(`
             <div class="karu-unit-section">
                 <p class="text-[9px] text-orange-600 uppercase tracking-widest mb-2" style="font-weight:800">Unit: ${unit}</p>
                 <div class="flex flex-wrap gap-2 karu-tags"></div>
@@ -1006,7 +1059,7 @@ function renderKaruList() {
     });
 }
 
-window.removeKaru = (unit, i) => {
+window.removeKaru = async (unit, i) => {
     karuData[unit].splice(i, 1);
     if (karuData[unit].length === 0) delete karuData[unit];
     saveKaruData();
@@ -1016,6 +1069,7 @@ window.removeKaru = (unit, i) => {
     const curUnit = $('#unitFilter').val();
     if (curName) $('#nameSelect').trigger('change');
     else if (curUnit) renderUnitGroupTable(curUnit);
+    await syncSettingsToServer();
 };
 
 // ============================================================
@@ -1080,19 +1134,6 @@ $('#btnGenerateReport').on('click', function() {
 });
 
 // ============================================================
-// CLEAR DB
-// ============================================================
-$('#btnClearDB').on('click', function() {
-    if (confirm('Hapus semua data absensi? (Pengaturan jam & karu tetap tersimpan)')) {
-        localStorage.removeItem('fikri_absensi_db');
-        localStorage.removeItem('fikri_imported_files');
-        masterDB = {};
-        importedFiles = [];
-        location.reload();
-    }
-});
-
-// ============================================================
 // LOGIC DROPDOWN EXPORT & ENGINE GENERATOR (EXCEL & PDF)
 // ============================================================
 $('#btnExportDropdown').on('click', function(e) {
@@ -1100,8 +1141,7 @@ $('#btnExportDropdown').on('click', function(e) {
     $('#exportMenu').toggleClass('hidden');
 });
 
-$(document).on('click', function() {$('#exportMenu').addClass('hidden');
-});
+$(document).on('click', function() { $('#exportMenu').addClass('hidden'); });
 
 function exportDataAction(type) {
     const selectedKaryawan = $('#nameSelect').val();
@@ -1133,7 +1173,6 @@ function exportDataAction(type) {
 
 function processExcelExport(karyawan, unit, dateRange, unitLabel, start, end, filename) {
     let rawData = [];
-    
     rawData.push(["LAPORAN REKAP DATA ABSENSI KARYAWAN"]);
     rawData.push([`Unit Kerja: ${unitLabel}`]);
     rawData.push([`Periode Tanggal: ${start} s/d ${end}`]);
@@ -1177,20 +1216,15 @@ function processExcelExport(karyawan, unit, dateRange, unitLabel, start, end, fi
     });
 
     const worksheet = XLSX.utils.aoa_to_sheet(rawData);
-
-    const maxCols = Array.from({ length: 6 }, (_, colIdx) => {
+    worksheet['!cols'] = Array.from({ length: 6 }, (_, colIdx) => {
         let maxLen = 15;
         rawData.forEach(row => {
-            if (row[colIdx]) {
-                const valStr = row[colIdx].toString();
-                if (valStr.length > maxLen) {
-                    maxLen = valStr.length;
-                }
+            if (row[colIdx] && row[colIdx].toString().length > maxLen) {
+                maxLen = row[colIdx].toString().length;
             }
         });
         return { wch: maxLen + 3 };
     });
-    worksheet['!cols'] = maxCols;
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Absensi");
@@ -1275,7 +1309,6 @@ function processPdfExport(karyawan, unit, dateRange, unitLabel, start, end, file
             const isSabtu = hari === 'Sabtu';
             const std = typeof getStdMins === 'function' ? getStdMins(nama, u.unit, t) : 480;
             const stdText = std % 60 === 0 ? `${std/60}j` : fmt(std);
-            
             const rowBg = (rowIdx % 2 === 1) ? '#f8fafc' : '#ffffff';
             rowIdx++;
 
@@ -1457,7 +1490,6 @@ $(document).on('keydown', function(e) {
         jumpBird();
     }
 });
-
 </script>
 
 <div id="pdfRenderArea" style="display: none; width: 190mm; background: white; font-family: 'Montserrat', sans-serif;"></div>
